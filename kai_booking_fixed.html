@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>KAI Booking</title>
+<style>
+body{font-family:Arial;margin:0;background:#eef3f7}
+header{background:linear-gradient(90deg,#ff6b00,#005baa);color:white;padding:15px;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+.container{max-width:1100px;margin:auto;padding:20px}
+.page{display:none}
+.page.active{display:block}
+
+.search{background:#1e5aa8;padding:25px;border-radius:10px;color:white}
+
+.card{background:#1e5aa8;color:white;padding:20px;border-radius:10px;margin-top:15px;position:relative}
+
+.statusBox{position:absolute;top:10px;right:10px;font-size:12px;padding:6px 10px;border-radius:6px;font-weight:bold}
+.statusGreen{background:#22a745;color:white}
+.statusRed{background:#e53935;color:white}
+
+button{background:#ff6b00;border:none;color:white;padding:10px 15px;border-radius:6px;cursor:pointer}
+
+.layout{display:flex;gap:20px}
+
+.seat-panel{flex:2;background:white;padding:20px;border-radius:10px}
+
+.info{flex:1;background:white;padding:20px;border-radius:10px;border:2px solid orange}
+
+.seat-row{display:flex;justify-content:center;gap:40px;margin:6px}
+.seat-group{display:flex;gap:5px}
+
+.seat{width:40px;height:40px;border-radius:8px;border:2px solid #2b5bd7;background:white;cursor:pointer}
+.seat.selected{background:#2b5bd7;color:white}
+.seat.booked{background:red;color:white;border:none}
+
+.legend{margin-top:10px;font-size:13px}
+.legend span{margin-right:15px}
+.legendBox{display:inline-block;width:15px;height:15px;border-radius:4px;margin-right:5px}
+
+.ticket{background:white;padding:20px;border-radius:10px;margin-top:20px;cursor:pointer}
+
+input{padding:8px;width:250px;margin-bottom:10px}
+
+.seat-label{display:flex;justify-content:center;gap:40px;margin-bottom:10px;font-weight:bold}
+
+.home-gallery{margin-top:30px;display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.home-gallery img{width:100%;height:160px;object-fit:cover;border-radius:10px}
+</style>
+</head>
+<body>
+
+<header>
+<div>🚆 KAI Booking System</div>
+<button onclick="lihatTiket()">Tiket Saya</button>
+</header>
+
+<div class="container">
+
+<div id="page1" class="page active">
+
+<div class="search">
+<h2>Cari Tiket</h2>
+
+<select id="asal">
+<option>Gambir</option>
+<option>Pasar Senen</option>
+</select>
+
+<select id="tujuan">
+<option>Bandung</option>
+<option>Yogyakarta</option>
+</select>
+
+<input type="date" id="tanggal">
+
+<select id="jumlah">
+<option value="1">1 Penumpang</option>
+<option value="2">2 Penumpang</option>
+<option value="3">3 Penumpang</option>
+<option value="4">4 Penumpang</option>
+</select>
+
+<br><br>
+<button onclick="cari()">Cari Tiket</button>
+</div>
+
+<div class="home-gallery">
+<img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470">
+<img src="https://images.unsplash.com/photo-1519677100203-a0e668c92439">
+<img src="https://images.unsplash.com/photo-1474487548417-781cb71495f3">
+<img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee">
+<img src="https://images.unsplash.com/photo-1491553895911-0055eca6402d">
+<img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429">
+</div>
+
+</div>
+
+<div id="page2" class="page">
+<button onclick="back(1)">Back</button>
+<h2>Jadwal Kereta</h2>
+<div id="jadwal"></div>
+</div>
+
+<div id="page3" class="page">
+<button onclick="back(2)">Back</button>
+<h2>Pilih Kursi</h2>
+
+<div class="layout">
+
+<div class="seat-panel">
+
+Gerbong
+<select id="gerbong" onchange="buatSeat()">
+<option>Eksekutif 1</option>
+<option>Eksekutif 2</option>
+<option>Eksekutif 3</option>
+<option>Eksekutif 4</option>
+<option>Eksekutif 5</option>
+<option>Eksekutif 6</option>
+<option>Eksekutif 7</option>
+<option>Eksekutif 8</option>
+</select>
+
+<br><br>
+
+<div class="seat-label">
+<div style="width:90px;text-align:center">A B</div>
+<div style="width:90px;text-align:center">C D</div>
+</div>
+
+<div id="seatMap"></div>
+
+<div class="legend">
+<span><span class="legendBox" style="background:white;border:2px solid #2b5bd7"></span>Available</span>
+<span><span class="legendBox" style="background:#2b5bd7"></span>Selected</span>
+<span><span class="legendBox" style="background:red"></span>Booked</span>
+</div>
+
+</div>
+
+<div class="info">
+<p id="infoKereta"></p>
+<p id="infoRute"></p>
+<p>Kursi dipilih: <b id="count">0</b></p>
+<button onclick="isiData()">Isi Data Penumpang</button>
+</div>
+
+</div>
+
+<div id="formArea"></div>
+</div>
+
+<div id="page4" class="page">
+<h2>Metode Pembayaran</h2>
+<div class="ticket">
+<h3>GaluhPay</h3>
+<p>Klik untuk bayar tiket</p>
+<button onclick="prosesBayar()">Bayar Sekarang</button>
+</div>
+</div>
+
+<div id="page5" class="page">
+<h2>E Boarding Pass</h2>
+<div id="tickets"></div>
+<button onclick="done()">Done</button>
+</div>
+
+<div id="page6" class="page">
+<h2>Tiket Saya</h2>
+<div id="myTickets"></div>
+<button onclick="switchPage(6,1)">Back</button>
+</div>
+
+</div>
+
+<script>
+
+let jumlah=1
+let kursiDipilih=[]
+let tiket=[]
+let dataKereta={}
+let tanggalDipilih=""
+
+let kursiDB={}
+
+const TOTAL_KURSI_GERBONG=50
+const TOTAL_GERBONG=8
+const TOTAL_KURSI_KERETA=TOTAL_KURSI_GERBONG*TOTAL_GERBONG
+
+const jadwal=[
+{kereta:"Argo Parahyangan",kelas:"Eksekutif",asal:"Gambir",tujuan:"Bandung",jam:"06:30",tiba:"09:10",harga:150000},
+{kereta:"Pangandaran",kelas:"Eksekutif",asal:"Gambir",tujuan:"Bandung",jam:"08:15",tiba:"11:16",harga:135000},
+{kereta:"Taksaka",kelas:"Eksekutif",asal:"Gambir",tujuan:"Yogyakarta",jam:"08:30",tiba:"14:40",harga:350000}
+]
+
+function keyDB(){
+let gerbong=document.getElementById("gerbong").value
+return tanggalDipilih+"_"+dataKereta.kereta+"_"+gerbong
+}
+
+function hitungTerpakai(kereta){
+let total=0
+for(let key in kursiDB){
+if(key.includes(tanggalDipilih+"_"+kereta)){
+total+=kursiDB[key].length
+}
+}
+return total
+}
+
+function cari(){
+
+let asal=document.getElementById("asal").value
+let tujuan=document.getElementById("tujuan").value
+jumlah=parseInt(document.getElementById("jumlah").value)
+tanggalDipilih=document.getElementById("tanggal").value
+
+let box=document.getElementById("jadwal")
+box.innerHTML=""
+
+jadwal.forEach((k,i)=>{
+
+if(k.asal==asal && k.tujuan==tujuan){
+
+let terpakai=hitungTerpakai(k.kereta)
+let sisa=TOTAL_KURSI_KERETA-terpakai
+
+let label=""
+let cls=""
+
+if(sisa>50){
+label="Tersedia"
+cls="statusGreen"
+}else{
+label="Sisa "+sisa+" kursi"
+cls="statusRed"
+}
+
+box.innerHTML+=`
+<div class="card">
+
+<div class="statusBox ${cls}">${label}</div>
+
+<h3>${k.kereta}</h3>
+<p>Kelas : ${k.kelas}</p>
+<p>${k.asal} → ${k.tujuan}</p>
+<p>Berangkat : ${k.jam}</p>
+<p>Tiba : ${k.tiba}</p>
+<p><b>Harga : Rp ${k.harga.toLocaleString()}</b></p>
+
+<button onclick="pilih(${i})">Pesan</button>
+
+</div>
+`
+
+}
+
+})
+
+switchPage(1,2)
+}
+
+function pilih(i){
+ dataKereta=jadwal[i]
+ document.getElementById("infoKereta").innerText=dataKereta.kereta
+ document.getElementById("infoRute").innerText=dataKereta.asal+" → "+dataKereta.tujuan
+ kursiDipilih=[]
+ switchPage(2,3)
+ buatSeat()
+}
+
+function buatSeat(){
+let map=document.getElementById("seatMap")
+map.innerHTML=""
+
+let key=keyDB()
+if(!kursiDB[key]) kursiDB[key]=[]
+
+for(let i=1;i<=13;i++){
+
+let row=document.createElement("div")
+row.className="seat-row"
+
+let kiri=document.createElement("div")
+kiri.className="seat-group"
+
+let kanan=document.createElement("div")
+kanan.className="seat-group"
+
+if(i==1){
+
+buatBtn(i,"A",kiri,key)
+
+let spacer=document.createElement("div")
+spacer.style.width="40px"
+kiri.appendChild(spacer)
+
+buatBtn(i,"C",kanan,key)
+buatBtn(i,"D",kanan,key)
+
+}
+else if(i==13){
+
+buatBtn(i,"A",kiri,key)
+buatBtn(i,"B",kiri,key)
+
+buatBtn(i,"C",kanan,key)
+
+let spacer=document.createElement("div")
+spacer.style.width="40px"
+kanan.appendChild(spacer)
+
+}
+else{
+
+buatBtn(i,"A",kiri,key)
+buatBtn(i,"B",kiri,key)
+
+buatBtn(i,"C",kanan,key)
+buatBtn(i,"D",kanan,key)
+
+}
+
+row.appendChild(kiri)
+row.appendChild(kanan)
+map.appendChild(row)
+
+}
+}
+
+function buatBtn(baris,huruf,parent,key){
+
+let kode=baris+huruf
+let btn=document.createElement("button")
+btn.className="seat"
+btn.innerText=kode
+
+if(kursiDB[key].includes(kode)){
+btn.classList.add("booked")
+btn.disabled=true
+}
+
+btn.onclick=function(){
+
+if(kursiDipilih.includes(kode)){
+kursiDipilih=kursiDipilih.filter(s=>s!==kode)
+btn.classList.remove("selected")
+}
+else{
+
+if(kursiDipilih.length>=jumlah){
+alert("Jumlah kursi sesuai penumpang")
+return
+}
+
+kursiDipilih.push(kode)
+btn.classList.add("selected")
+}
+
+document.getElementById("count").innerText=kursiDipilih.length
+}
+
+parent.appendChild(btn)
+}
+
+function isiData(){
+
+if(kursiDipilih.length!=jumlah){
+alert("Pilih kursi dulu")
+return
+}
+
+let form=document.getElementById("formArea")
+form.innerHTML=""
+
+for(let i=1;i<=jumlah;i++){
+
+form.innerHTML+=`<h3>Penumpang ${i}</h3>
+<input id="nama${i}" placeholder="Nama"><br>
+<input id="nik${i}" placeholder="NIK"><br>
+<input id="kontak${i}" placeholder="Kontak"><br><br>`
+
+}
+
+form.innerHTML+=`<button onclick="keBayar()">Lanjut Bayar</button>`
+}
+
+function keBayar(){
+switchPage(3,4)
+}
+
+function prosesBayar(){
+
+let key=keyDB()
+let box=document.getElementById("tickets")
+box.innerHTML=""
+
+for(let i=1;i<=jumlah;i++){
+
+let nama=document.getElementById("nama"+i).value
+let kode="KA"+Math.floor(Math.random()*900000)
+
+kursiDB[key].push(kursiDipilih[i-1])
+
+tiket.push({kode,nama})
+
+box.innerHTML+=`<div class="ticket">
+<h3>BOARDING PASS</h3>
+<p>${nama}</p>
+<p>${dataKereta.kereta}</p>
+<p>Kursi ${kursiDipilih[i-1]}</p>
+<p>Kode ${kode}</p>
+</div>`
+
+}
+
+switchPage(4,5)
+}
+
+function lihatTiket(){
+
+let box=document.getElementById("myTickets")
+box.innerHTML=""
+
+tiket.forEach(t=>{
+box.innerHTML+=`<div class="ticket">
+<p>${t.kode}</p>
+<p>${t.nama}</p>
+</div>`
+})
+
+switchPage(1,6)
+}
+
+function done(){
+switchPage(5,1)
+}
+
+function switchPage(a,b){
+document.getElementById("page"+a).classList.remove("active")
+document.getElementById("page"+b).classList.add("active")
+}
+
+function back(n){
+switchPage(n+1,n)
+}
+
+</script>
+</body>
+</html>
